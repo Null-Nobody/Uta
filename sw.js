@@ -1,6 +1,6 @@
 /* UTA service worker — scoped caches, safe offline fallback, versioned updates. */
 const CACHE_PREFIX = "uta-";
-const CACHE_NAME = "uta-v11";
+const CACHE_NAME = "uta-v12";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
