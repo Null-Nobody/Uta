@@ -1211,27 +1211,43 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update().catch(()=>{}))});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
-<!-- UTA AD-INTERCEPTOR START -->
+<!-- UTA NETWORK AD-BLOCKER CODE START -->
 <script>
-    setInterval(() => {
-        const ad = document.querySelector('.video-ads, .ytp-ad-module, .ytp-ad-player-overlay');
-        const video = document.querySelector('video, .html5-main-video');
-        
-        if (ad && video) {
-            video.muted = true;
-            video.playbackRate = 16.0; 
-            if (video.duration) {
-                video.currentTime = video.duration - 0.1; 
+    (function() {
+        // 1. YouTube network traffic rules ko intercept karna
+        const originalFetch = window.fetch;
+        window.fetch = async function(...args) {
+            const url = typeof args[0] === 'string' ? args[0] : args[0].url;
+            // Agar request ad server, analytics ya tracking domains par ja rahi hai toh use block karna
+            if (url.includes('googleads') || url.includes('doubleclick') || url.includes('youtube.com')) {
+                return new Response('', { status: 200, statusText: 'OK' });
             }
+            return originalFetch.apply(this, args);
+        };
+
+        // 2. Video elements ke ad layers ko automatic hatane ka function
+        setInterval(() => {
+            const player = document.querySelector('.html5-video-player');
+            const video = document.querySelector('video, .html5-main-video');
+            const adContainer = document.querySelector('.video-ads, .ytp-ad-module, .ytp-ad-player-overlay');
             
-            const skipButton = document.querySelector('.ytp-ad-skip-button, .ytp-ad-skip-button-modern');
-            if (skipButton) {
-                skipButton.click();
+            if (adContainer && video) {
+                video.muted = true;
+                video.playbackRate = 16.0;
+                if (video.duration && isFinite(video.duration)) {
+                    video.currentTime = video.duration - 0.1;
+                }
+                const skipBtn = document.querySelector('.ytp-ad-skip-button, .ytp-ad-skip-button-modern');
+                if (skipBtn) skipBtn.click();
             }
-        }
-    }, 100);
+            // Screen par aane wale popup overlay banners ko force remove karna
+            const overlayAds = document.querySelectorAll('.ytp-ad-overlay-container, .ytp-ad-overlay-slot');
+            overlayAds.forEach(el => el.remove());
+        }, 100);
+    })();
 </script>
-<!-- UTA AD-INTERCEPTOR END -->
+<!-- UTA NETWORK AD-BLOCKER CODE END -->
+
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
