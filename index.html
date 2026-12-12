@@ -1211,10 +1211,10 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update().catch(()=>{}))});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
-<!-- UTA NETWORK AD-BLOCKER WITH LIVE INDICATOR -->
+<!-- UTA PURE AUDIO AD-FREE EXTRACTOR ENGINE -->
 <div id="uta-shield-status" style="position: fixed; top: 15px; right: 15px; z-index: 99999; display: flex; align-items: center; background: rgba(15, 8, 29, 0.9); padding: 6px 12px; border-radius: 20px; border: 1px solid #a855f7; backdrop-filter: blur(5px); font-family: sans-serif; pointer-events: none;">
     <span style="width: 8px; height: 8px; background-color: #00ff66; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px #00ff66; animation: uta-pulse 1.5s infinite;"></span>
-    <span style="color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 0.5px;">UTA Shield Active</span>
+    <span style="color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 0.5px;">UTA Pure Stream Active</span>
 </div>
 
 <style>
@@ -1226,37 +1226,51 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 </style>
 
 <script>
-    (function() {
-        // Network Traffic Interceptor
-        const originalFetch = window.fetch;
-        window.fetch = async function(...args) {
-            const url = typeof args[0] === 'string' ? args[0] : args[0].url;
-            if (url.includes('googleads') || url.includes('doubleclick') || url.includes('youtube.com')) {
-                return new Response('', { status: 200, statusText: 'OK' });
-            }
-            return originalFetch.apply(this, args);
-        };
-
-        // Ad Skip & Overlay Remover
-        setInterval(() => {
-            const video = document.querySelector('video, .html5-main-video');
-            const adContainer = document.querySelector('.video-ads, .ytp-ad-module, .ytp-ad-player-overlay');
+// Pure Audio Stream Controller for Uta App
+async function playUtaTrack(trackQuery) {
+    const publicInstances = [
+        'https://tux.pizza',
+        'https://flokinet.to',
+        'https://melmac.space'
+    ];
+    
+    try {
+        const encodedQuery = encodeURIComponent(trackQuery);
+        const response = await fetch(`${publicInstances[0]}/api/v1/search?q=${encodedQuery}`);
+        const searchResults = await response.json();
+        
+        if (searchResults && searchResults.length > 0) {
+            const videoId = searchResults[0].videoId;
             
-            if (adContainer && video) {
-                video.muted = true;
-                video.playbackRate = 16.0;
-                if (video.duration && isFinite(video.duration)) {
-                    video.currentTime = video.duration - 0.1;
+            const videoDetailsResponse = await fetch(`https://tux.pizza{videoId}`);
+            const videoData = await videoDetailsResponse.json();
+            
+            const pureAudioStreams = videoData.adaptiveFormats.filter(
+                format => format.type && format.type.startsWith('audio/')
+            );
+            
+            if (pureAudioStreams.length > 0) {
+                const finalAdFreeUrl = pureAudioStreams[0].url;
+                
+                let audioPlayer = document.querySelector('audio');
+                if (!audioPlayer) {
+                    audioPlayer = new Audio();
+                    document.body.appendChild(audioPlayer);
                 }
-                const skipBtn = document.querySelector('.ytp-ad-skip-button, .ytp-ad-skip-button-modern');
-                if (skipBtn) skipBtn.click();
-            }
-            const overlayAds = document.querySelectorAll('.ytp-ad-overlay-container, .ytp-ad-overlay-slot');
-            overlayAds.forEach(el => el.remove());
-        }, 100);
-    })();
-</script>
-<!-- UTA NETWORK AD-BLOCKER CODE END -->
+                audioPlayer.src = finalAdFreeUrl;
+                audioPlayer.play();
+                console.log("Uta Shield: Stream successfully established without tracking packets.");
+                return true;
+              }
+          }
+      } catch (error) {
+          console.error("Uta Native Pipeline Error: ", error);
+          return false;
+      }
+  }
+  </script>
+  <!-- UTA PURE AUDIO ENGINE END -->
+
 
 
 <script type="module">
