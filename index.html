@@ -1211,10 +1211,12 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update().catch(()=>{}))});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
-<!-- UTA PURE AUDIO AD-FREE EXTRACTOR ENGINE -->
-<div id="uta-shield-status" style="position: fixed; top: 15px; right: 15px; z-index: 99999; display: flex; align-items: center; background: rgba(15, 8, 29, 0.9); padding: 6px 12px; border-radius: 20px; border: 1px solid #a855f7; backdrop-filter: blur(5px); font-family: sans-serif; pointer-events: none;">
+<!-- ========================================== -->
+<!-- UTA PURE AUDIO ENGINE + AD-BYPASSER START  -->
+<!-- ========================================== -->
+<div id="uta-shield-status" style="position: fixed; top: 15px; right: 15px; z-index: 99999; display: flex; align-items: center; background: rgba(15, 8, 29, 0.95); padding: 6px 14px; border-radius: 20px; border: 1px solid #a855f7; backdrop-filter: blur(5px); font-family: sans-serif; pointer-events: none;">
     <span style="width: 8px; height: 8px; background-color: #00ff66; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px #00ff66; animation: uta-pulse 1.5s infinite;"></span>
-    <span style="color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 0.5px;">UTA Pure Stream Active</span>
+    <span style="color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 0.5px;">UTA Shield: Pure Stream Active</span>
 </div>
 
 <style>
@@ -1226,50 +1228,115 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 </style>
 
 <script>
-// Pure Audio Stream Controller for Uta App
-async function playUtaTrack(trackQuery) {
-    const publicInstances = [
-        'https://tux.pizza',
-        'https://flokinet.to',
-        'https://melmac.space'
-    ];
-    
-    try {
-        const encodedQuery = encodeURIComponent(trackQuery);
-        const response = await fetch(`${publicInstances[0]}/api/v1/search?q=${encodedQuery}`);
-        const searchResults = await response.json();
+(function() {
+    // 1. HARDWARE LEVEL NETWORK INTERCEPTOR (Brave Engine Strategy)
+    const originalFetch = window.fetch;
+    window.fetch = async function(...args) {
+        const url = typeof args[0] === 'string' ? args[0] : args[0].url;
         
-        if (searchResults && searchResults.length > 0) {
-            const videoId = searchResults[0].videoId;
+        // Agar koi bhi background request ads ya tracking domains par jati hai toh use block karna
+        if (url.includes('googleads') || url.includes('doubleclick') || url.includes('youtube.com') || url.includes('ptracking') || url.includes('adservice')) {
+            console.log("UTA Shield Blocked Ad Request: " + url);
+            return new Response('', { status: 200, statusText: 'OK' });
+        }
+        return originalFetch.apply(this, args);
+    };
+
+    // Global Audio Elements Core
+    window.utaAudioPlayer = document.querySelector('audio') || new Audio();
+    if (!window.utaAudioPlayer.parentElement) {
+        document.body.appendChild(window.utaAudioPlayer);
+    }
+
+    // 2. LASTWAVE / INVIDIOUS PURE AUDIO EXTRACTION PIPELINE
+    window.playUtaTrack = async function(trackQuery) {
+        // Public decentralized proxy routing instances (Bypass CORS restrictions)
+        const proxyInstances = [
+            'https://tux.pizza',
+            'https://flokinet.to',
+            'https://melmac.space'
+        ];
+        
+        const mainInstance = proxyInstances[0];
+        console.log("UTA Core: Resolving dynamic pipeline for query -> " + trackQuery);
+        
+        try {
+            const encodedQuery = encodeURIComponent(trackQuery);
+            // Step A: YouTube Music database se metadata search index pull karna
+            const searchResponse = await fetch(`${mainInstance}/api/v1/search?q=${encodedQuery}`);
+            const searchResults = await searchResponse.json();
             
-            const videoDetailsResponse = await fetch(`https://tux.pizza{videoId}`);
-            const videoData = await videoDetailsResponse.json();
-            
-            const pureAudioStreams = videoData.adaptiveFormats.filter(
-                format => format.type && format.type.startsWith('audio/')
-            );
-            
-            if (pureAudioStreams.length > 0) {
-                const finalAdFreeUrl = pureAudioStreams[0].url;
+            if (searchResults && searchResults.length > 0) {
+                // Pehla sabse relevant track select karke videoId nikalna (e.g. 9Lana Propose)
+                const videoId = searchResults[0].videoId;
+                console.log("UTA Core: Media asset found. Target ID -> " + videoId);
                 
-                let audioPlayer = document.querySelector('audio');
-                if (!audioPlayer) {
-                    audioPlayer = new Audio();
-                    document.body.appendChild(audioPlayer);
+                // Step B: Direct streaming formats manifest fetch karna
+                const detailsResponse = await fetch(`${mainInstance}/api/v1/videos/${videoId}`);
+                const videoData = await detailsResponse.json();
+                
+                // Step C: Poore video layers ko discard karke sirf raw audio stream (.googlevideo.com link) extract karna
+                const pureAudioStreams = videoData.adaptiveFormats.filter(
+                    format => format.type && format.type.startsWith('audio/')
+                );
+                
+                if (pureAudioStreams.length > 0) {
+                    // Sabse highest quality pure bit-rate stream choose karna jisme ads hote hi nahi hain
+                    const rawAdFreeStreamUrl = pureAudioStreams[0].url;
+                    
+                    // Step D: Is raw stream URL ko aapke Uta UI player state par bind karna
+                    window.utaAudioPlayer.src = rawAdFreeStreamUrl;
+                    window.utaAudioPlayer.play();
+                    console.log("UTA Core: Ad-free stream successfully established.");
+                    
+                    // [Yahan aapka custom UI logic shuru hoga jo slider/buttons ko control karega]
+                    setupUtaUiListeners();
+                    return true;
                 }
-                audioPlayer.src = finalAdFreeUrl;
-                audioPlayer.play();
-                console.log("Uta Shield: Stream successfully established without tracking packets.");
-                return true;
-              }
-          }
-      } catch (error) {
-          console.error("Uta Native Pipeline Error: ", error);
-          return false;
-      }
-  }
-  </script>
-  <!-- UTA PURE AUDIO ENGINE END -->
+            }
+            console.log("UTA Core: No track found for the specified query.");
+            return false;
+        } catch (error) {
+            console.error("UTA Core Pipeline Failure: ", error);
+            return false;
+        }
+    };
+
+    // 3. UI SYNC ENGINE (Custom Buttons & Progress Bar Binding)
+    function setupUtaUiListeners() {
+        const audio = window.utaAudioPlayer;
+        
+        // Elements ko aapke index.html ke real IDs/Classes ke hisaab se update karein
+        const slider = document.querySelector('input[type="range"]') || document.getElementById('progress-bar');
+        
+        if (slider) {
+            // Duration update hone par slider aage badhana
+            audio.ontimeupdate = () => {
+                if (audio.duration) {
+                    slider.value = (audio.currentTime / audio.duration) * 100;
+                }
+            };
+            // User jab slider aage-piche kare (Seek control)
+            slider.oninput = () => {
+                if (audio.duration) {
+                    audio.currentTime = (slider.value / 100) * audio.duration;
+                }
+            };
+        }
+    }
+
+    // 4. OVERLAY CLEANER LOOP
+    setInterval(() => {
+        // Iframe ke andar ya screen par aane wale un-wanted banners aur popups ko automatically remove karna
+        const popups = document.querySelectorAll('.video-ads, .ytp-ad-module, .ytp-ad-overlay-container, .ytp-ad-overlay-slot');
+        popups.forEach(element => element.remove());
+    }, 100);
+})();
+</script>
+<!-- ========================================== -->
+<!-- UTA PURE AUDIO ENGINE + AD-BYPASSER END    -->
+<!-- ========================================== -->
+
 
 
 
